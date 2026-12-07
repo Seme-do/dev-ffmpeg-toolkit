@@ -1,0 +1,22 @@
+{
+  "name": "dev-ffmpeg-toolkit",
+  "version": "0.1.0",
+  "description": "A developer-friendly FFmpeg toolkit with a CLI and JavaScript API.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "dev-ffmpeg": "./dist/cli.js" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js"
+  },
+  "dependencies": { "ffmpeg-static": "^5.2.0", "ffprobe-static": "^3.1.0" },
+  "devDependencies": { "@types/node": "^24.0.0", "tsx": "^4.20.0", "typescript": "^5.9.0" },
+  "engines": { "node": ">=20" }
+}
