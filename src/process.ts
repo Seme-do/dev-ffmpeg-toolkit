@@ -1,7 +1,10 @@
 import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
 import ffmpegPath from "ffmpeg-static";
-import ffprobe from "ffprobe-static";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const ffprobePath = (require("ffprobe-static") as { path: string }).path;
 
 export async function runProcess(command: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -20,10 +23,11 @@ export async function assertInput(path: string): Promise<void> {
 }
 
 export function getFfmpegPath(): string {
-  if (!ffmpegPath) throw new Error("FFmpeg binary is unavailable for this platform.");
-  return ffmpegPath;
+  const path = ffmpegPath as unknown as string | null;
+  if (!path) throw new Error("FFmpeg binary is unavailable for this platform.");
+  return path;
 }
 
 export function getFfprobePath(): string {
-  return ffprobe.path;
+  return ffprobePath;
 }
