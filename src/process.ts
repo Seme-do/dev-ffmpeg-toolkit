@@ -21,7 +21,7 @@ export async function runProcess(command: string, args: string[], onProgress?: (
       progressBuffer = lines.pop() ?? "";
       for (const line of lines) {
         if (line.startsWith("out_time_us=")) {
-          const processed = Number(line.slice(11)) / 1_000_000;
+          const processed = Number(line.slice(12)) / 1_000_000;
           if (Number.isFinite(processed)) onProgress(Math.min(1, processed / durationSeconds));
         }
       }
