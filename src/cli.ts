@@ -6,6 +6,10 @@ function usage(): never {
   process.exit(2);
 }
 
+function reportProgress(fraction: number): void {
+  process.stderr.write(`\rProgress: ${Math.round(fraction * 100)}%`);
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   if (command === "info" && args.length === 1) {
@@ -15,7 +19,8 @@ async function main(): Promise<void> {
   if (command === "convert" && args.length >= 2) {
     const overwrite = args.includes("--overwrite");
     const positional = args.filter((arg) => arg !== "--overwrite");
-    await convert({ input: positional[0]!, output: positional[1]!, overwrite });
+    await convert({ input: positional[0]!, output: positional[1]!, overwrite, onProgress: reportProgress });
+    process.stderr.write("\n");
     console.log(`Created ${positional[1]}`);
     return;
   }
@@ -25,7 +30,8 @@ async function main(): Promise<void> {
     const preset = presetIndex >= 0 ? args[presetIndex + 1] as CompressionPreset | undefined : undefined;
     const positional = args.filter((arg, index) => arg !== "--overwrite" && index !== presetIndex && index !== presetIndex + 1);
     if (preset && !["small", "balanced", "high-quality"].includes(preset)) usage();
-    await compress({ input: positional[0]!, output: positional[1]!, overwrite, preset });
+    await compress({ input: positional[0]!, output: positional[1]!, overwrite, preset, onProgress: reportProgress });
+    process.stderr.write("\n");
     console.log(`Created compressed file ${positional[1]}`);
     return;
   }
@@ -45,7 +51,8 @@ async function main(): Promise<void> {
     const duration = durationIndex >= 0 ? args[durationIndex + 1] : undefined;
     if (start === undefined || duration === undefined) usage();
     const positional = args.filter((arg, index) => !["--overwrite", "--accurate", "--start", start, "--duration", duration].includes(arg));
-    await trim({ input: positional[0]!, output: positional[1]!, start, duration, accurate, overwrite });
+    await trim({ input: positional[0]!, output: positional[1]!, start, duration, accurate, overwrite, onProgress: reportProgress });
+    process.stderr.write("\n");
     console.log(`Created trimmed video ${positional[1]}`);
     return;
   }

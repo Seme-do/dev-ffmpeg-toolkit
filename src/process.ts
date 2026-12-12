@@ -7,12 +7,25 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const ffprobePath = (require("ffprobe-static") as { path: string }).path;
 
-export async function runProcess(command: string, args: string[]): Promise<string> {
+export async function runProcess(command: string, args: string[], onProgress?: (fraction: number) => void, durationSeconds?: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { windowsHide: true });
     let stdout = "";
     let stderr = "";
-    child.stdout.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
+    let progressBuffer = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      stdout += chunk;
+      if (!onProgress || !durationSeconds) return;
+      progressBuffer += chunk;
+      const lines = progressBuffer.split(/\r?\n/);
+      progressBuffer = lines.pop() ?? "";
+      for (const line of lines) {
+        if (line.startsWith("out_time_us=")) {
+          const processed = Number(line.slice(11)) / 1_000_000;
+          if (Number.isFinite(processed)) onProgress(Math.min(1, processed / durationSeconds));
+        }
+      }
+    });
     child.stderr.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
     child.once("error", reject);
     child.once("close", (code) => code === 0 ? resolve(stdout) : reject(new Error(stderr.trim() || `Process exited with code ${code}`)));

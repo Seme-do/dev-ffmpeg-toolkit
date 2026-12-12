@@ -11,6 +11,7 @@ export interface ConvertOptions {
   /** Additional FFmpeg arguments, inserted before the output path. */
   args?: string[];
   overwrite?: boolean;
+  onProgress?: (fraction: number) => void;
 }
 
 export type CompressionPreset = "small" | "balanced" | "high-quality";
@@ -20,6 +21,7 @@ export interface CompressOptions {
   output: string;
   preset?: CompressionPreset;
   overwrite?: boolean;
+  onProgress?: (fraction: number) => void;
 }
 
 export interface ExtractAudioOptions {
@@ -35,6 +37,7 @@ export interface TrimOptions {
   duration: number | string;
   accurate?: boolean;
   overwrite?: boolean;
+  onProgress?: (fraction: number) => void;
 }
 
 function toSeconds(value: number | string, name: string): number {
@@ -55,8 +58,9 @@ export async function inspect(input: string): Promise<MediaInfo> {
 
 export async function convert(options: ConvertOptions): Promise<void> {
   await assertInput(options.input);
+  const duration = Number((await inspect(options.input)).format.duration);
   const overwriteArgs = options.overwrite ? ["-y"] : ["-n"];
-  await runProcess(getFfmpegPath(), ["-hide_banner", ...overwriteArgs, "-i", options.input, ...(options.args ?? []), options.output]);
+  await runProcess(getFfmpegPath(), ["-hide_banner", "-progress", "pipe:1", "-nostats", ...overwriteArgs, "-i", options.input, ...(options.args ?? []), options.output], options.onProgress, duration);
 }
 
 const compressionSettings: Record<CompressionPreset, string> = {
@@ -71,6 +75,7 @@ export async function compress(options: CompressOptions): Promise<void> {
     input: options.input,
     output: options.output,
     overwrite: options.overwrite,
+    onProgress: options.onProgress,
     args: ["-c:v", "libx264", "-preset", "medium", "-crf", crf, "-c:a", "aac", "-b:a", "128k"]
   });
 }
@@ -93,5 +98,5 @@ export async function trim(options: TrimOptions): Promise<void> {
   const trimArgs = options.accurate
     ? ["-i", options.input, "-ss", String(start), "-t", String(duration), "-c:v", "libx264", "-c:a", "aac"]
     : ["-ss", String(start), "-i", options.input, "-t", String(duration), "-c", "copy"];
-  await runProcess(getFfmpegPath(), ["-hide_banner", ...overwriteArgs, ...trimArgs, options.output]);
+  await runProcess(getFfmpegPath(), ["-hide_banner", "-progress", "pipe:1", "-nostats", ...overwriteArgs, ...trimArgs, options.output], options.onProgress, duration);
 }
