@@ -1,6 +1,6 @@
 # dev-ffmpeg-toolkit
 
-A developer-friendly FFmpeg toolkit with a CLI and JavaScript API. The prototype supports media inspection, format conversion, and video compression.
+A developer-friendly FFmpeg toolkit with a CLI and JavaScript API. The prototype supports media inspection, format conversion, video compression, and audio extraction.
 
 ## Requirements
 
@@ -17,6 +17,7 @@ npm run build
 node dist/cli.js info ./video.mp4
 node dist/cli.js convert ./video.mov ./video.mp4
 node dist/cli.js compress ./video.mp4 ./video-small.mp4 --preset balanced
+node dist/cli.js extract-audio ./video.mp4 ./audio.m4a
 ```
 
 Use `--overwrite` to replace an existing output file. By default, FFmpeg refuses to overwrite it.
@@ -24,7 +25,7 @@ Use `--overwrite` to replace an existing output file. By default, FFmpeg refuses
 ## JavaScript API
 
 ```ts
-import { convert, inspect } from "dev-ffmpeg-toolkit";
+import { compress, convert, extractAudio, inspect } from "dev-ffmpeg-toolkit";
 
 const metadata = await inspect("input.mp4");
 console.log(metadata.format.duration);
@@ -32,7 +33,11 @@ console.log(metadata.format.duration);
 await convert({ input: "input.mov", output: "output.mp4" });
 
 await compress({ input: "input.mp4", output: "smaller.mp4", preset: "balanced" });
+
+await extractAudio({ input: "input.mp4", output: "audio.m4a" });
 ```
+
+Audio extraction selects the first audio stream and copies it without re-encoding. Choose an output extension/container compatible with the source audio codec; for example, use `.m4a` when extracting AAC audio, or convert to MP3 by using the general `convert` API with audio codec arguments.
 
 Compression presets are `small` (more compression), `balanced` (default), and `high-quality` (less compression). Compression uses H.264 video and AAC audio.
 
@@ -49,8 +54,8 @@ await convert({
 ## Prototype roadmap
 
 1. Package setup, inspection, and conversion
-2. Compression and audio extraction presets
-3. Trimming, progress events, and stronger error reporting
+2. Trimming, progress events, and stronger error reporting
+3. Additional audio conversion presets
 4. Automated tests, platform checks, and publish preparation
 
 ## License

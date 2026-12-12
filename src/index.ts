@@ -22,6 +22,12 @@ export interface CompressOptions {
   overwrite?: boolean;
 }
 
+export interface ExtractAudioOptions {
+  input: string;
+  output: string;
+  overwrite?: boolean;
+}
+
 export async function inspect(input: string): Promise<MediaInfo> {
   await assertInput(input);
   const result = await runProcess(getFfprobePath(), ["-v", "error", "-show_format", "-show_streams", "-of", "json", input]);
@@ -48,4 +54,13 @@ export async function compress(options: CompressOptions): Promise<void> {
     overwrite: options.overwrite,
     args: ["-c:v", "libx264", "-preset", "medium", "-crf", crf, "-c:a", "aac", "-b:a", "128k"]
   });
+}
+
+export async function extractAudio(options: ExtractAudioOptions): Promise<void> {
+  await assertInput(options.input);
+  const overwriteArgs = options.overwrite ? ["-y"] : ["-n"];
+  await runProcess(getFfmpegPath(), [
+    "-hide_banner", ...overwriteArgs, "-i", options.input,
+    "-vn", "-map", "0:a:0", "-c:a", "copy", options.output
+  ]);
 }

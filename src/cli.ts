@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { compress, convert, inspect, type CompressionPreset } from "./index.js";
+import { compress, convert, extractAudio, inspect, type CompressionPreset } from "./index.js";
 
 function usage(): never {
-  console.error("Usage:\n  dev-ffmpeg info <input>\n  dev-ffmpeg convert <input> <output> [--overwrite]\n  dev-ffmpeg compress <input> <output> [--preset small|balanced|high-quality] [--overwrite]");
+  console.error("Usage:\n  dev-ffmpeg info <input>\n  dev-ffmpeg convert <input> <output> [--overwrite]\n  dev-ffmpeg compress <input> <output> [--preset small|balanced|high-quality] [--overwrite]\n  dev-ffmpeg extract-audio <input> <output> [--overwrite]");
   process.exit(2);
 }
 
@@ -27,6 +27,13 @@ async function main(): Promise<void> {
     if (preset && !["small", "balanced", "high-quality"].includes(preset)) usage();
     await compress({ input: positional[0]!, output: positional[1]!, overwrite, preset });
     console.log(`Created compressed file ${positional[1]}`);
+    return;
+  }
+  if (command === "extract-audio" && args.length >= 2) {
+    const overwrite = args.includes("--overwrite");
+    const positional = args.filter((arg) => arg !== "--overwrite");
+    await extractAudio({ input: positional[0]!, output: positional[1]!, overwrite });
+    console.log(`Created audio file ${positional[1]}`);
     return;
   }
   usage();
