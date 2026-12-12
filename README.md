@@ -1,6 +1,6 @@
 # dev-ffmpeg-toolkit
 
-A developer-friendly FFmpeg toolkit with a CLI and JavaScript API. The prototype supports media inspection and format conversion.
+A developer-friendly FFmpeg toolkit with a CLI and JavaScript API. The prototype supports media inspection, format conversion, and video compression.
 
 ## Requirements
 
@@ -16,6 +16,7 @@ npm install
 npm run build
 node dist/cli.js info ./video.mp4
 node dist/cli.js convert ./video.mov ./video.mp4
+node dist/cli.js compress ./video.mp4 ./video-small.mp4 --preset balanced
 ```
 
 Use `--overwrite` to replace an existing output file. By default, FFmpeg refuses to overwrite it.
@@ -29,7 +30,11 @@ const metadata = await inspect("input.mp4");
 console.log(metadata.format.duration);
 
 await convert({ input: "input.mov", output: "output.mp4" });
+
+await compress({ input: "input.mp4", output: "smaller.mp4", preset: "balanced" });
 ```
+
+Compression presets are `small` (more compression), `balanced` (default), and `high-quality` (less compression). Compression uses H.264 video and AAC audio.
 
 Conversion options accept FFmpeg arguments as an array:
 

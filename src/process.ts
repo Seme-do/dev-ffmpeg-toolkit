@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import ffmpegPath from "ffmpeg-static";
 import { createRequire } from "node:module";
 
@@ -24,10 +25,9 @@ export async function assertInput(path: string): Promise<void> {
 
 export function getFfmpegPath(): string {
   const path = ffmpegPath as unknown as string | null;
-  if (!path) throw new Error("FFmpeg binary is unavailable for this platform.");
-  return path;
+  return path && existsSync(path) ? path : "ffmpeg";
 }
 
 export function getFfprobePath(): string {
-  return ffprobePath;
+  return ffprobePath && existsSync(ffprobePath) ? ffprobePath : "ffprobe";
 }

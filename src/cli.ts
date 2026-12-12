@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { convert, inspect } from "./index.js";
+import { compress, convert, inspect, type CompressionPreset } from "./index.js";
 
 function usage(): never {
-  console.error("Usage:\n  dev-ffmpeg info <input>\n  dev-ffmpeg convert <input> <output> [--overwrite]");
+  console.error("Usage:\n  dev-ffmpeg info <input>\n  dev-ffmpeg convert <input> <output> [--overwrite]\n  dev-ffmpeg compress <input> <output> [--preset small|balanced|high-quality] [--overwrite]");
   process.exit(2);
 }
 
@@ -17,6 +17,16 @@ async function main(): Promise<void> {
     const positional = args.filter((arg) => arg !== "--overwrite");
     await convert({ input: positional[0]!, output: positional[1]!, overwrite });
     console.log(`Created ${positional[1]}`);
+    return;
+  }
+  if (command === "compress" && args.length >= 2) {
+    const overwrite = args.includes("--overwrite");
+    const presetIndex = args.indexOf("--preset");
+    const preset = presetIndex >= 0 ? args[presetIndex + 1] as CompressionPreset | undefined : undefined;
+    const positional = args.filter((arg, index) => arg !== "--overwrite" && index !== presetIndex && index !== presetIndex + 1);
+    if (preset && !["small", "balanced", "high-quality"].includes(preset)) usage();
+    await compress({ input: positional[0]!, output: positional[1]!, overwrite, preset });
+    console.log(`Created compressed file ${positional[1]}`);
     return;
   }
   usage();
