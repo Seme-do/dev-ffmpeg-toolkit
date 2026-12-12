@@ -9,19 +9,29 @@ A developer-friendly FFmpeg toolkit with a CLI and JavaScript API. The prototype
 
 FFmpeg and FFprobe binaries are provided by the package dependencies.
 
-## Try the CLI
+## Use the CLI from a clone
 
 ```sh
 npm install
 npm run build
-node dist/cli.js info ./video.mp4
-node dist/cli.js convert ./video.mov ./video.mp4
-node dist/cli.js compress ./video.mp4 ./video-small.mp4 --preset balanced
-node dist/cli.js extract-audio ./video.mp4 ./audio.m4a
-node dist/cli.js trim ./video.mp4 ./clip.mp4 --start 00:00:10 --duration 00:00:20
+npm link
 ```
 
-Use `--overwrite` to replace an existing output file. By default, FFmpeg refuses to overwrite it.
+After linking, `dev-ffmpeg` is available from any terminal directory:
+
+```sh
+dev-ffmpeg info "C:/Users/you/Videos/input.mp4"
+dev-ffmpeg convert "C:/Users/you/Videos/input.mov" "C:/Users/you/Videos/output.mp4"
+dev-ffmpeg compress "C:/Users/you/Videos/input.mp4" "C:/Users/you/Videos/small.mp4" --preset balanced
+dev-ffmpeg extract-audio "C:/Users/you/Videos/input.mp4" "C:/Users/you/Music/audio.m4a"
+dev-ffmpeg trim "C:/Users/you/Videos/input.mp4" "C:/Users/you/Videos/clip.mp4" --start 00:00:10 --duration 00:00:20
+```
+
+You can also run the CLI from the repository without linking it, using `npm run cli -- compress <input> <output> --preset balanced`. Input and output can be absolute paths in any folders the user can access. Use `--overwrite` to replace an existing output file; otherwise FFmpeg refuses to overwrite it.
+
+Conversion, compression, and trimming display an estimated media-time progress percentage in the CLI. JavaScript API calls can receive the same updates through an `onProgress` callback with values from `0` to `1`.
+
+If the bundled FFmpeg binary is unavailable, install FFmpeg and make both `ffmpeg` and `ffprobe` available on `PATH`.
 
 ## JavaScript API
 
