@@ -50,6 +50,10 @@ await extractAudio({ input: "input.mp4", output: "audio.m4a" });
 await trim({ input: "input.mp4", output: "clip.mp4", start: "00:00:10", duration: 20 });
 ```
 
+## Development checks
+
+Run the automated checks with `npm test`. The tests cover missing input handling, trim argument validation, and invalid CLI commands.
+
 Trimming uses fast stream copy by default, so the cut may align to a nearby keyframe. Add `--accurate` in the CLI or `accurate: true` in the API to re-encode for more precise cut points.
 
 Audio extraction selects the first audio stream and copies it without re-encoding. Choose an output extension/container compatible with the source audio codec; for example, use `.m4a` when extracting AAC audio, or convert to MP3 by using the general `convert` API with audio codec arguments.

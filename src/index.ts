@@ -41,10 +41,19 @@ export interface TrimOptions {
 }
 
 function toSeconds(value: number | string, name: string): number {
-  const seconds = typeof value === "number" ? value : /^\d+(?:\.\d+)?$/.test(value)
-    ? Number(value)
-    : value.split(":").reduce((total, part) => total * 60 + Number(part), 0);
-  if (!Number.isFinite(seconds) || seconds < 0 || (typeof value === "string" && !/^\d+(?:\.\d+)?$/.test(value) && !/^(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:\.\d+)?$/.test(value))) {
+  let seconds: number;
+  if (typeof value === "number" || /^\d+(?:\.\d+)?$/.test(value)) {
+    seconds = Number(value);
+  } else {
+    const match = /^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/.exec(value);
+    if (!match) throw new Error(`${name} must be seconds or a timestamp such as 00:00:10.`);
+    const hours = Number(match[1] ?? 0);
+    const minutes = Number(match[2]);
+    const remainder = Number(match[3]);
+    if (minutes > 59 || remainder >= 60) throw new Error(`${name} timestamp has invalid minutes or seconds.`);
+    seconds = hours * 3600 + minutes * 60 + remainder;
+  }
+  if (!Number.isFinite(seconds) || seconds < 0) {
     throw new Error(`${name} must be a non-negative number of seconds or a timestamp such as 00:00:10.`);
   }
   return seconds;

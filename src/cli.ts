@@ -27,9 +27,15 @@ async function main(): Promise<void> {
   if (command === "compress" && args.length >= 2) {
     const overwrite = args.includes("--overwrite");
     const presetIndex = args.indexOf("--preset");
-    const preset = presetIndex >= 0 ? args[presetIndex + 1] as CompressionPreset | undefined : undefined;
+    const presetValue = presetIndex >= 0 ? args[presetIndex + 1] : undefined;
+    if (presetIndex >= 0 && (!presetValue || presetValue.startsWith("--"))) {
+      throw new Error("Missing value for --preset. Choose small, balanced, or high-quality.");
+    }
+    const preset = presetValue as CompressionPreset | undefined;
     const positional = args.filter((arg, index) => arg !== "--overwrite" && index !== presetIndex && index !== presetIndex + 1);
-    if (preset && !["small", "balanced", "high-quality"].includes(preset)) usage();
+    if (preset && !["small", "balanced", "high-quality"].includes(preset)) {
+      throw new Error(`Unknown preset: ${preset}. Choose small, balanced, or high-quality.`);
+    }
     await compress({ input: positional[0]!, output: positional[1]!, overwrite, preset, onProgress: reportProgress });
     process.stderr.write("\n");
     console.log(`Created compressed file ${positional[1]}`);
@@ -49,7 +55,9 @@ async function main(): Promise<void> {
     const durationIndex = args.indexOf("--duration");
     const start = startIndex >= 0 ? args[startIndex + 1] : undefined;
     const duration = durationIndex >= 0 ? args[durationIndex + 1] : undefined;
-    if (start === undefined || duration === undefined) usage();
+    if (start === undefined || duration === undefined) {
+      throw new Error("Trim requires --start and --duration. Example: --start 00:00:10 --duration 00:00:20.");
+    }
     const positional = args.filter((arg, index) => !["--overwrite", "--accurate", "--start", start, "--duration", duration].includes(arg));
     await trim({ input: positional[0]!, output: positional[1]!, start, duration, accurate, overwrite, onProgress: reportProgress });
     process.stderr.write("\n");
