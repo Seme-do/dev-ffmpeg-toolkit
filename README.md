@@ -7,7 +7,7 @@ A developer-friendly FFmpeg toolkit with a CLI and JavaScript API. The prototype
 - Node.js 20 or newer
 - npm
 
-FFmpeg and FFprobe binaries are provided by the package dependencies.
+The package uses bundled FFmpeg and FFprobe binaries when they are available. If an install cannot fetch those binaries for your platform, install FFmpeg separately and make `ffmpeg` and `ffprobe` available on `PATH`.
 
 ## Use the CLI from a clone
 
@@ -30,8 +30,6 @@ dev-ffmpeg trim "C:/Users/you/Videos/input.mp4" "C:/Users/you/Videos/clip.mp4" -
 You can also run the CLI from the repository without linking it, using `npm run cli -- compress <input> <output> --preset balanced`. Input and output can be absolute paths in any folders the user can access. Use `--overwrite` to replace an existing output file; otherwise FFmpeg refuses to overwrite it.
 
 Conversion, compression, and trimming display an estimated media-time progress percentage in the CLI. JavaScript API calls can receive the same updates through an `onProgress` callback with values from `0` to `1`.
-
-If the bundled FFmpeg binary is unavailable, install FFmpeg and make both `ffmpeg` and `ffprobe` available on `PATH`.
 
 ## JavaScript API
 
