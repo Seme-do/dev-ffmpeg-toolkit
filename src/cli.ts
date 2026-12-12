@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { compress, convert, extractAudio, inspect, type CompressionPreset } from "./index.js";
+import { compress, convert, extractAudio, inspect, trim, type CompressionPreset } from "./index.js";
 
 function usage(): never {
-  console.error("Usage:\n  dev-ffmpeg info <input>\n  dev-ffmpeg convert <input> <output> [--overwrite]\n  dev-ffmpeg compress <input> <output> [--preset small|balanced|high-quality] [--overwrite]\n  dev-ffmpeg extract-audio <input> <output> [--overwrite]");
+  console.error("Usage:\n  dev-ffmpeg info <input>\n  dev-ffmpeg convert <input> <output> [--overwrite]\n  dev-ffmpeg compress <input> <output> [--preset small|balanced|high-quality] [--overwrite]\n  dev-ffmpeg extract-audio <input> <output> [--overwrite]\n  dev-ffmpeg trim <input> <output> --start <seconds|HH:MM:SS> --duration <seconds|HH:MM:SS> [--accurate] [--overwrite]");
   process.exit(2);
 }
 
@@ -34,6 +34,19 @@ async function main(): Promise<void> {
     const positional = args.filter((arg) => arg !== "--overwrite");
     await extractAudio({ input: positional[0]!, output: positional[1]!, overwrite });
     console.log(`Created audio file ${positional[1]}`);
+    return;
+  }
+  if (command === "trim" && args.length >= 2) {
+    const overwrite = args.includes("--overwrite");
+    const accurate = args.includes("--accurate");
+    const startIndex = args.indexOf("--start");
+    const durationIndex = args.indexOf("--duration");
+    const start = startIndex >= 0 ? args[startIndex + 1] : undefined;
+    const duration = durationIndex >= 0 ? args[durationIndex + 1] : undefined;
+    if (start === undefined || duration === undefined) usage();
+    const positional = args.filter((arg, index) => !["--overwrite", "--accurate", "--start", start, "--duration", duration].includes(arg));
+    await trim({ input: positional[0]!, output: positional[1]!, start, duration, accurate, overwrite });
+    console.log(`Created trimmed video ${positional[1]}`);
     return;
   }
   usage();

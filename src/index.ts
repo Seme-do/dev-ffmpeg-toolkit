@@ -28,6 +28,25 @@ export interface ExtractAudioOptions {
   overwrite?: boolean;
 }
 
+export interface TrimOptions {
+  input: string;
+  output: string;
+  start: number | string;
+  duration: number | string;
+  accurate?: boolean;
+  overwrite?: boolean;
+}
+
+function toSeconds(value: number | string, name: string): number {
+  const seconds = typeof value === "number" ? value : /^\d+(?:\.\d+)?$/.test(value)
+    ? Number(value)
+    : value.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+  if (!Number.isFinite(seconds) || seconds < 0 || (typeof value === "string" && !/^\d+(?:\.\d+)?$/.test(value) && !/^(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:\.\d+)?$/.test(value))) {
+    throw new Error(`${name} must be a non-negative number of seconds or a timestamp such as 00:00:10.`);
+  }
+  return seconds;
+}
+
 export async function inspect(input: string): Promise<MediaInfo> {
   await assertInput(input);
   const result = await runProcess(getFfprobePath(), ["-v", "error", "-show_format", "-show_streams", "-of", "json", input]);
@@ -63,4 +82,16 @@ export async function extractAudio(options: ExtractAudioOptions): Promise<void> 
     "-hide_banner", ...overwriteArgs, "-i", options.input,
     "-vn", "-map", "0:a:0", "-c:a", "copy", options.output
   ]);
+}
+
+export async function trim(options: TrimOptions): Promise<void> {
+  const start = toSeconds(options.start, "Start");
+  const duration = toSeconds(options.duration, "Duration");
+  if (duration <= 0) throw new Error("Duration must be greater than zero.");
+  await assertInput(options.input);
+  const overwriteArgs = options.overwrite ? ["-y"] : ["-n"];
+  const trimArgs = options.accurate
+    ? ["-i", options.input, "-ss", String(start), "-t", String(duration), "-c:v", "libx264", "-c:a", "aac"]
+    : ["-ss", String(start), "-i", options.input, "-t", String(duration), "-c", "copy"];
+  await runProcess(getFfmpegPath(), ["-hide_banner", ...overwriteArgs, ...trimArgs, options.output]);
 }
